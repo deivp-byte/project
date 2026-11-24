@@ -139,7 +139,7 @@ export function TicketsInboxPage() {
                 {user?.nickname || 'Soci Cinema Club'}
               </h2>
               <p className="text-xs text-paper-muted dark:text-slate-400 font-mono">
-                Consultant GET /reserves/{user?.id || '1'} • {tickets.length} {tickets.length === 1 ? 'reserva activa' : 'reserves actives'}
+                Membre VIP • {tickets.length} {tickets.length === 1 ? 'reserva activa' : 'reserves actives'}
               </p>
             </div>
           </div>
@@ -234,11 +234,11 @@ export function TicketsInboxPage() {
           </div>
           <div className="text-xs space-y-0.5">
             <p className="font-bold text-paper-text dark:text-white flex items-center gap-1.5 font-mono">
-              <span>Cicle de Vida de l'Entrada (FastAPI Worker)</span>
-              <span className="text-amber-600 dark:text-amber-400 font-normal">• Temps de processament: 7s</span>
+              <span>Cicle de Vida de l'Entrada</span>
+              <span className="text-amber-600 dark:text-amber-400 font-normal">• Processant dades</span>
             </p>
             <p className="text-paper-muted dark:text-slate-400 leading-relaxed font-light">
-              Les noves compres apareixen en estat <strong className="text-amber-600 dark:text-amber-400 font-mono">"Processant"</strong> mentre es verifiquen els seients i el pagament. En finalitzar, passen a <strong className="text-emerald-600 dark:text-emerald-400 font-mono">"Disponible"</strong> per descarregar el PDF oficial.
+              Les noves compres apareixen en estat <strong className="text-amber-600 dark:text-amber-400 font-mono">"Processant"</strong> mentre es processen les dades i es genera l'entrada. En finalitzar, passen a <strong className="text-emerald-600 dark:text-emerald-400 font-mono">"Disponible"</strong> per descarregar el PDF oficial.
             </p>
           </div>
         </div>

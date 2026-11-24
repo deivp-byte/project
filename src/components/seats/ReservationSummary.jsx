@@ -132,7 +132,7 @@ export function ReservationSummary({
       <div className="p-3 rounded-2xl bg-amber-500/10 border border-amber-500/20 text-[11px] text-amber-800 dark:text-amber-300 flex items-start gap-2">
         <Sparkles className="w-4 h-4 text-amber-500 flex-shrink-0 mt-0.5" />
         <span>
-          Al reservar, la entrada se emitirá en estado <strong>"Procesando"</strong> y se confirmará automáticamente en 7 segundos.
+          Al reservar, la entrada se emitirá en estado <strong>"Procesando"</strong> mientras se procesan los datos de la reserva.
         </span>
       </div>
 

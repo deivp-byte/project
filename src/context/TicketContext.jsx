@@ -15,96 +15,67 @@ export function TicketProvider({ children }) {
   const [loading, setLoading] = useState(true);
   const [selectedTicketForPdf, setSelectedTicketForPdf] = useState(null);
 
-  const activeTimers = useRef(new Map());
-
   // Carrega les reserves per a l'usuari connectat mitjançant GET /reserves/{usuari_id}
-  const loadTickets = useCallback(async () => {
+  const loadTickets = useCallback(async (silent = false) => {
     if (!user || !user.id) {
       setTickets([]);
-      setLoading(false);
+      if (!silent) setLoading(false);
       return;
     }
 
     try {
-      setLoading(true);
+      if (!silent) setLoading(true);
       const data = await api.getUserTickets(user.id, user.nickname);
-      setTickets(data);
+
+      setTickets((prev) => {
+        const wasProcessingMap = new Map(prev.map((t) => [t.id, t.status]));
+        let becameAvailable = false;
+
+        const merged = data.map((item) => {
+          const prevStatus = wasProcessingMap.get(item.id);
+          if (prevStatus === 'PROCESSING' && item.status === 'AVAILABLE') {
+            becameAvailable = true;
+          }
+          return item;
+        });
+
+        if (becameAvailable) {
+          try {
+            confetti({
+              particleCount: 80,
+              spread: 70,
+              origin: { y: 0.6 },
+              colors: ['#F5A623', '#00F2FE', '#7928CA', '#ffffff'],
+            });
+          } catch {
+            // Canvas not ready
+          }
+        }
+
+        return merged;
+      });
     } catch (err) {
       console.error('[TicketContext] Error carregant reserves:', err);
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
   }, [user]);
 
   useEffect(() => {
-    // Netegem qualsevol temporitzador actiu de l'usuari anterior en canviar de sessió
-    activeTimers.current.forEach((intervalId) => clearInterval(intervalId));
-    activeTimers.current.clear();
     loadTickets();
   }, [loadTickets]);
 
-  /**
-   * Simulació del cicle de vida de generació del PDF (7 segons)
-   */
-  const startProcessingSimulation = useCallback((ticketId) => {
-    if (activeTimers.current.has(ticketId)) return;
-
-    const DURATION_SECONDS = 7;
-    let secondsLeft = DURATION_SECONDS;
-
-    const interval = setInterval(async () => {
-      secondsLeft -= 1;
-
-      if (secondsLeft <= 0) {
-        clearInterval(interval);
-        activeTimers.current.delete(ticketId);
-
-        await api.updateTicketStatus(ticketId, 'AVAILABLE');
-
-        setTickets((prev) =>
-          prev.map((t) =>
-            t.id === ticketId
-              ? { ...t, status: 'AVAILABLE', processingSecondsRemaining: 0 }
-              : t
-          )
-        );
-
-        try {
-          confetti({
-            particleCount: 80,
-            spread: 70,
-            origin: { y: 0.6 },
-            colors: ['#F5A623', '#00F2FE', '#7928CA', '#ffffff'],
-          });
-        } catch {
-          // Canvas not ready
-        }
-      } else {
-        setTickets((prev) =>
-          prev.map((t) =>
-            t.id === ticketId
-              ? { ...t, processingSecondsRemaining: secondsLeft }
-              : t
-          )
-        );
-      }
-    }, 1000);
-
-    activeTimers.current.set(ticketId, interval);
-  }, []);
-
-  // Monitoritza tiquets en estat PROCESSING
+  // Polling actiu: mentre hi hagi entrades en estat PROCESSING, consulta l'API cada 3s fins que el backend les posi disponibles
   useEffect(() => {
-    tickets.forEach((ticket) => {
-      if (ticket.status === 'PROCESSING' && !activeTimers.current.has(ticket.id)) {
-        startProcessingSimulation(ticket.id);
-      }
-    });
+    const hasProcessing = tickets.some((t) => t.status === 'PROCESSING');
+    if (!hasProcessing || !user?.id) return;
 
-    return () => {
-      activeTimers.current.forEach((intervalId) => clearInterval(intervalId));
-    };
-  }, [tickets, startProcessingSimulation]);
+    const intervalId = setInterval(() => {
+      loadTickets(true);
+    }, 3000);
+
+    return () => clearInterval(intervalId);
+  }, [tickets, user, loadTickets]);
 
   /**
    * Crear una nova reserva mitjançant POST /reserves
@@ -119,7 +90,11 @@ export function TicketProvider({ children }) {
     const newTicket = await api.createTicketReservation(finalData);
     setTickets((prev) => [newTicket, ...prev]);
 
-    startProcessingSimulation(newTicket.id);
+    // Consultem ràpidament el backend per tenir la informació actualitzada
+    setTimeout(() => {
+      loadTickets(true);
+    }, 1500);
+
     return newTicket;
   };
 
@@ -128,12 +103,6 @@ export function TicketProvider({ children }) {
    */
   const cancelTicket = async (ticket) => {
     if (!ticket) return;
-
-    // Si tenia un temporitzador en marxa, el netegem
-    if (activeTimers.current.has(ticket.id)) {
-      clearInterval(activeTimers.current.get(ticket.id));
-      activeTimers.current.delete(ticket.id);
-    }
 
     await api.cancelTicketReservation(ticket);
     setTickets((prev) => prev.filter((t) => t.id !== ticket.id));

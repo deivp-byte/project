@@ -185,7 +185,7 @@ export function RegisterPage() {
 
             <div className="pt-1 flex items-center gap-2 text-[11px] font-mono text-paper-muted dark:text-slate-400">
               <ShieldCheck className="w-3.5 h-3.5 text-amber-500 flex-shrink-0" />
-              <span>Es crearà el teu compte mitjançant POST /register</span>
+              <span>Es crearà el teu compte oficial de soci VIP</span>
             </div>
 
             {/* Submit Button */}

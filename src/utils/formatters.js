@@ -16,7 +16,9 @@ export function formatCurrency(amount) {
  * @returns {string} e.g. "Nov 3, 2026, 8:30 PM"
  */
 export function formatDateTime(dateInput) {
+  if (!dateInput) return '—';
   const date = new Date(dateInput);
+  if (isNaN(date.getTime())) return '—';
   return new Intl.DateTimeFormat('es-ES', {
     day: 'numeric',
     month: 'short',

@@ -79,12 +79,13 @@ export function mapBackendMovie(raw) {
   let genere = raw.genere || raw.genre || 'Cinema';
   let genresArray = ['General'];
   if (Array.isArray(genere)) {
-    genresArray = genere;
-    genere = genere.join(', ');
+    genresArray = genere.map((g) => String(g).trim()).filter(Boolean);
+    genere = genresArray.join(', ');
   } else if (typeof genere === 'string' && genere.trim()) {
-    genresArray = genere.includes(',')
-      ? genere.split(',').map((g) => g.trim())
-      : [genere.trim()];
+    genresArray = genere
+      .split(/[/,]/)
+      .map((g) => g.trim())
+      .filter(Boolean);
   }
 
   return {
@@ -404,7 +405,7 @@ export const api = {
         const isBackendReady = Boolean(reserva.ruta_entrada_s3) || rawEstat === 'disponible' || rawEstat === 'completada' || rawEstat === 'generada';
         const status = isBackendReady
           ? 'AVAILABLE'
-          : (matchedLocal?.status || (rawEstat === 'processant' ? 'PROCESSING' : 'AVAILABLE'));
+          : (rawEstat === 'processant' ? 'PROCESSING' : (matchedLocal?.status || 'AVAILABLE'));
 
         const createdDate = reserva.creada_a || reserva.created_at || matchedLocal?.purchasedAt || new Date().toISOString();
 
@@ -426,7 +427,7 @@ export const api = {
           ruta_entrada_s3: reserva.ruta_entrada_s3 || null,
           qrCodeSeed: `${ticketId}-${movieIdStr}-${seatLabel}`,
           customerName: userNickname || 'Usuari VIP',
-          processingSecondsRemaining: status === 'PROCESSING' ? (matchedLocal?.processingSecondsRemaining ?? 7) : 0,
+          processingSecondsRemaining: 0,
         };
       });
     }
@@ -522,7 +523,7 @@ export const api = {
       status: 'PROCESSING',
       qrCodeSeed: `${ticketId}-${movieId}-${selectedSeatIds.join('')}`,
       customerName: customerName || 'Usuari VIP',
-      processingSecondsRemaining: 7,
+      processingSecondsRemaining: 0,
     };
 
     // 4. Guardem a localStorage associat al seu usuari_id

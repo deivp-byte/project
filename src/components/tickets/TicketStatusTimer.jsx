@@ -1,30 +1,35 @@
 import React from 'react';
-import { Loader2, Clock } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
+import { motion } from 'framer-motion';
 
 /**
  * TicketStatusTimer Component
- * Visual countdown and animated progress indicator for tickets in PROCESSING state
+ * Visual animated progress indicator for tickets in PROCESSING state.
+ * Displays "Procesando datos..." without hardcoded time limits.
  */
-export function TicketStatusTimer({ secondsRemaining = 7, totalSeconds = 7 }) {
-  const percentage = Math.max(0, Math.min(100, Math.round(((totalSeconds - secondsRemaining) / totalSeconds) * 100)));
-
+export function TicketStatusTimer() {
   return (
     <div className="space-y-1.5 w-full">
       <div className="flex items-center justify-between text-[11px]">
-        <span className="text-amber-400 font-semibold flex items-center gap-1">
-          <Loader2 className="w-3 h-3 animate-spin" />
-          Procesando entrada en backend...
-        </span>
-        <span className="text-slate-400 font-mono">
-          {secondsRemaining > 0 ? `~${secondsRemaining}s` : 'Finalizando...'}
+        <span className="text-amber-500 dark:text-amber-400 font-semibold flex items-center gap-1.5 font-mono">
+          <Loader2 className="w-3.5 h-3.5 animate-spin" />
+          Procesando datos...
         </span>
       </div>
 
-      {/* Progress Bar */}
-      <div className="w-full h-1.5 rounded-full bg-white/10 overflow-hidden">
-        <div
-          className="h-full bg-gradient-to-r from-amber-500 to-amber-300 transition-all duration-1000 ease-linear shadow-glow-gold"
-          style={{ width: `${percentage}%` }}
+      {/* Progress Bar with smooth animation */}
+      <div className="w-full h-1.5 rounded-full bg-black/10 dark:bg-white/10 overflow-hidden relative">
+        <motion.div
+          className="h-full bg-gradient-to-r from-amber-500 via-amber-300 to-amber-500 rounded-full shadow-glow-gold"
+          animate={{
+            x: ['-100%', '100%'],
+          }}
+          transition={{
+            repeat: Infinity,
+            duration: 2,
+            ease: 'easeInOut',
+          }}
+          style={{ width: '50%' }}
         />
       </div>
     </div>

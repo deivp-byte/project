@@ -131,10 +131,7 @@ export function TicketCard({ ticket, onViewPdf, onCancelTicket }) {
           {/* Asynchronous Processing Progress Timer */}
           {isProcessing && (
             <div className="pt-2">
-              <TicketStatusTimer
-                secondsRemaining={ticket.processingSecondsRemaining ?? 7}
-                totalSeconds={7}
-              />
+              <TicketStatusTimer />
             </div>
           )}
         </div>
@@ -190,8 +187,9 @@ export function TicketCard({ ticket, onViewPdf, onCancelTicket }) {
 
           {/* Clarifying hint */}
           {isProcessing ? (
-            <span className="text-[10px] font-mono text-amber-600 dark:text-amber-400 text-left md:text-right">
-              Confirmando en servidor (~7s)...
+            <span className="text-[10px] font-mono text-amber-600 dark:text-amber-400 text-left md:text-right flex items-center md:justify-end gap-1">
+              <Clock className="w-3 h-3 animate-spin" />
+              Procesando datos...
             </span>
           ) : (
             <span className="text-[10px] font-mono text-emerald-600 dark:text-emerald-400 text-left md:text-right flex items-center gap-1">
